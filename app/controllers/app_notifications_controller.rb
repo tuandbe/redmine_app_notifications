@@ -1,5 +1,4 @@
 class AppNotificationsController < ApplicationController
-  unloadable
   helper :application
   helper :issues
   helper :custom_fields
