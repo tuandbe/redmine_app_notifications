@@ -2,6 +2,9 @@ $(document).ready(function()
 {
 	$("#notificationsLink").click(function()
 	{
+		// The popup is wider than the mobile menu: open the full page there.
+		if ($(this).closest(".flyout-menu").length) { return true; }
+
 		$("#notificationsContainer").remove();
 
 		$.ajax({
