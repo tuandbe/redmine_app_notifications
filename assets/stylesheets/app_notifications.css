@@ -57,6 +57,12 @@
     padding: 1px 5px;
     position: absolute;
 }
+/* The mobile menu stacks its items: lift the badge into the row of its link. */
+.flyout-menu #notification_count {
+    margin-top: -28px;
+    pointer-events: none;
+    right: 12px;
+}
 .notification-container {
 	padding: 10px 15px;
 	background-color: #FCFCFF
