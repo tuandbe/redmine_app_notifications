@@ -2,7 +2,12 @@ module AppNotificationsIssuesPatch
   def self.included(base)
     base.class_eval do
       after_create :create_app_notifications_after_create_issue
+      after_destroy :delete_app_notifications_after_destroy_issue
     end
+  end
+
+  def delete_app_notifications_after_destroy_issue
+    AppNotification.where(issue_id: id).delete_all
   end
 
   def create_app_notifications_after_create_issue

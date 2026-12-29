@@ -4,9 +4,9 @@ class AppNotificationsController < ApplicationController
   helper :custom_fields
 
   def index
-    @app_notifications = AppNotification.includes(:issue, :author, :journal)
+    @app_notifications = AppNotification.with_issue.includes(:issue, :author, :journal)
                                        .where(recipient_id: User.current.id)
-                                       .order("created_on desc")
+                                       .order(created_on: :desc, id: :desc)
     if request.xhr?
       @app_notifications = @app_notifications.limit(5)
       render :partial => "ajax"

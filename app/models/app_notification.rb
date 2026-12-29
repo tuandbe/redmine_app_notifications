@@ -7,10 +7,16 @@ class AppNotification < ActiveRecord::Base
 	belongs_to :issue
 	belongs_to :journal
 
+	# Old rows can point to an issue deleted before 1.3: keep them out of the pages.
+	scope :with_issue, -> { where(issue_id: Issue.select(:id)) }
+	# Runs on every page for the badge, so no lookup in issues here: deleting an issue
+	# deletes its notifications, and migration 004 marked the older leftovers as read.
+	scope :unread_for, ->(user) { where(recipient_id: user.id, viewed: false) }
+
 	def deliver
 		unless Setting.plugin_redmine_app_notifications['faye_server_adress'].empty?
 			channel = "/notifications/private/#{recipient.id}"
-			message = {:channel => channel, :data => { count: AppNotification.where(recipient_id: recipient.id, viewed: false).count, message: message_text, id: id, avatar: gravatar_url(author.mail, { :default => Setting.gravatar_default })}}
+			message = {:channel => channel, :data => { count: AppNotification.unread_for(recipient).count, message: message_text, id: id, avatar: gravatar_url(author.mail, { :default => Setting.gravatar_default })}}
 			uri = URI.parse(Setting.plugin_redmine_app_notifications['faye_server_adress'])
 			Net::HTTP.post_form(uri, :message => message.to_json)
 		end

@@ -2,7 +2,7 @@ Redmine::Plugin.register :redmine_app_notifications do
   name 'Redmine App Notifications plugin'
   author 'Michal Vanzura / Emiliano A. Baum'
   description 'App notifications plugin provides simple in application notifications. It can replace default e-mail notifications.'
-  version '1.2'
+  version '1.3'
   url 'https://github.com/MichalVanzura/redmine_app_notifications'
   author_url 'http://example.com/about'
 
@@ -14,9 +14,9 @@ Redmine::Plugin.register :redmine_app_notifications do
   }
   
   menu :top_menu, :app_notifications_count, { :controller => 'app_notifications', :action => 'index' }, {
-    :caption => Proc.new { AppNotification.where(recipient_id: User.current.id, viewed: false).count.to_s }, 
+    :caption => Proc.new { AppNotification.unread_for(User.current).count.to_s }, 
     :last => true, 
-    :if => Proc.new { User.current.app_notification && AppNotification.where(recipient_id: User.current.id, viewed: false).count > 0 },
+    :if => Proc.new { User.current.app_notification && AppNotification.unread_for(User.current).exists? },
     :html => {:id => 'notification_count'}
   }
 
